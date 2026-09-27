@@ -45,6 +45,6 @@ public class Tile : MonoBehaviour
 
     public string GetPosString()
     {
-        return $"({(char)(m_Position.x + 'A')},{(char)(m_Position.y + '1')})";
+        return $"{(char)(m_Position.x + 'a')}{(char)(m_Position.y + '1')}";
     }
 }
