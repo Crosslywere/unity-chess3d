@@ -57,6 +57,8 @@ public class ChessBoard : MonoBehaviour, IBoard
 
     public TextMeshProUGUI m_CheckedText;
 
+    public GameObject m_GameOverUIElement;
+
     void OnEnable()
     {
         m_PressActionRef.action.Enable();
@@ -247,7 +249,7 @@ public class ChessBoard : MonoBehaviour, IBoard
     public void SelectChessPiece(RaycastHit hitInfo)
     {
         var tile = hitInfo.collider.GetComponentInParent<Tile>();
-        if (tile != null && DoesPieceExist(tile.position, out ChessPiece piece))
+        if (tile != null && DoesPieceExist(tile.position, out ChessPiece piece) && !m_GameOverUIElement.activeSelf)
         {
             if ((m_Turn % 2 == 0 && piece is WhiteChessPiece) || (m_Turn % 2 == 1 && piece is BlackChessPiece))
             {
@@ -256,6 +258,7 @@ public class ChessBoard : MonoBehaviour, IBoard
                 {
                     m_PossibleMoves = new();
                     var generatedMoves = piece.GenerateMoves(this);
+                    // Pruning moves
                     foreach (var move in generatedMoves)
                     {
                         if (move is Capture capture && capture.Captures(m_CheckingPiece))
@@ -364,10 +367,27 @@ public class ChessBoard : MonoBehaviour, IBoard
 
 #endregion
 
+#region Game State Managment
+
     public void GameOver()
     {
-        
+        m_GameOverUIElement.SetActive(true);
     }
+
+    public void Restart()
+    {
+        if (m_WhiteChessPieces != null)
+            m_WhiteChessPieces.ForEach(piece => piece.Die());
+        if (m_BlackChessPieces != null)
+            m_BlackChessPieces.ForEach(piece => piece.Die());
+        m_GameOverUIElement.SetActive(false);
+        m_SwitchingSides = m_Turn % 2 != 0;
+        // if (m_SwitchingSides) Camera.main.backgroundColor = Color.white;
+        m_Turn = 0;
+        SpawnPieces();
+    }
+
+#endregion
 
     void Start()
     {

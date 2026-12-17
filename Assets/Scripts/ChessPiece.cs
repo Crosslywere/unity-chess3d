@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-[RequireComponent(typeof(MeshRenderer), typeof(MeshFilter))]
+[RequireComponent(typeof(MeshRenderer), typeof(MeshFilter), typeof(MeshCollider))]
 public abstract class ChessPiece : MonoBehaviour
 {
     private ChessPieceType m_Type;
@@ -64,6 +64,8 @@ public abstract class ChessPiece : MonoBehaviour
         m_IsDying = true;
         m_Epsilon = 0f;
         Destroy(GetComponent<MeshCollider>());
+        if (type.pieceType == ChessPieceType.Type.King)
+            GetComponentInParent<ChessBoard>().GameOver();
     }
 
     public void MoveTo(Tile target, int turn, float offset = 0f)
